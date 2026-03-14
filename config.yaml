@@ -1,0 +1,9 @@
+ollama:
+  base_url: "http://localhost:11434"
+  model: "qwen2.5:14b"
+  max_retries: 3
+
+neo4j:
+  uri: "bolt://localhost:7687"
+  user: "neo4j"
+  password: "password"
