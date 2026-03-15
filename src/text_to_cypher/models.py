@@ -1,6 +1,17 @@
 from pydantic import BaseModel, Field
 
 
+class CoraPaper(BaseModel):
+    paper_id: int = Field(description="論文の一意なID")
+    subject: str = Field(description="論文のカテゴリ（7種類）")
+    features: list[int] = Field(description="1433次元の単語出現バイナリベクトル")
+
+
+class CoraCitation(BaseModel):
+    source_id: int = Field(description="引用元の論文ID")
+    target_id: int = Field(description="引用先の論文ID")
+
+
 class QueryComplexityResult(BaseModel):
     is_complex: bool = Field(description="クエリが複雑かどうか")
     reasoning: str = Field(description="判断の理由")
