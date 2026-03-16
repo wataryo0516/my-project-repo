@@ -140,3 +140,61 @@ Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reas
 ただし、ホストから実行する場合は`localhost:7687`が正しいので、**devcontainer用とホスト用で設定を分けるか**、環境変数で切り替えるのがベストです。
 
 まず最も簡単な方法: `config.yaml`のURIをdevcontainer内で動くように変更します。
+
+# 機能追加２
+`main.py`に定義したmain関数をAPI化して、適当なポートに対して日本語クエリを送信すれば、cypher文が返るようにしてください。
+
+`api.py` を作成しました。使い方は以下の通りです。
+
+**起動**
+```bash
+# プロジェクトルートから
+uvicorn api:app --host 0.0.0.0 --port 8000
+
+# または
+python api.py
+```
+
+**リクエスト例**
+```powershell
+Invoke-RestMethod -Uri http://localhost:8000/query `
+  -Method POST `
+  -ContentType "application/json" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes('{"query": "山田さんの友人を全員取得して"}'))
+```
+
+**レスポンス例**
+```json
+{"cypher": "MATCH (p:Person {name: '山田'})-[:FRIEND]->(f) RETURN f"}
+```
+
+**エンドポイント仕様**
+- `POST /query`
+  - リクエスト: `{"query": "日本語クエリ", "verbose": false}`
+  - レスポンス: `{"cypher": "生成されたCypher文"}`
+  - エラー時: HTTP 500 + `{"detail": "エラーメッセージ"}`
+
+自動生成ドキュメントは `http://localhost:8000/docs` で確認できます。
+
+# 機能追加３
+'api.py'のapiを適当なUIから操作し、クエリをUIから入力し、実行結果を表示できるように実装してください。
+
+完成です。`api.py` に `GET /` エンドポイントを追加し、インラインHTMLでUIを提供します。
+
+**使い方:**
+
+```bash
+python api.py
+# または
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+ブラウザで `http://localhost:8000` を開くと UI が表示されます。
+
+**UI の機能:**
+- 日本語クエリを入力するテキストエリア
+- `Ctrl+Enter` でも送信可能
+- verbose チェックボックス
+- 生成された Cypher クエリをコードブロックで表示
+- エラーは赤字で表示
+- 生成中はスピナー表示
